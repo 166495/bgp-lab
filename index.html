@@ -32,7 +32,7 @@ img{display:block}
 .btn:hover{background:#212128}
 .btn.pri{background:linear-gradient(135deg,#efb6c6,#d9b679);color:#1a1013;border:0;font-weight:600}
 
-.hero{max-width:1240px;margin:24px auto 0;padding:0 24px;display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+.hero{max-width:1240px;margin:24px auto 0;padding:0 24px;display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
 .big{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);height:560px;background:#111}
 .big img{width:100%;height:100%;object-fit:cover;object-position:center 28%}
 .big .ov{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.25) 55%,transparent);display:flex;flex-direction:column;justify-content:flex-end;padding:30px}
@@ -40,7 +40,7 @@ img{display:block}
 .big h1{margin:0 0 8px;font-size:clamp(22px,2.6vw,34px);font-weight:700;line-height:1.2}
 .big p{margin:0 0 16px;color:#cfc9c0;font-size:13px;max-width:34ch}
 .big .row{display:flex;gap:10px;flex-wrap:wrap}
-.side{display:grid;grid-template-rows:1fr 1fr;gap:16px}
+.side{display:grid;grid-template-rows:272px 272px;gap:16px}
 .side a{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);display:block}
 .side img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .side a:hover img{transform:scale(1.04)}
@@ -145,10 +145,10 @@ footer .l{display:flex;gap:16px;justify-content:center;margin-bottom:8px;color:#
 
 <section class="hero">
   <div class="big">
-    <img id="heroImg" src="https://aka.doubaocdn.com/s/9ubkxltlmJ" alt="今日主打壁纸">
+    <img id="heroImg" src="https://images.pexels.com/photos/6146782/pexels-photo-6146782.jpeg?auto=compress&cs=tinysrgb&w=1600" alt="今日主打壁纸">
     <div class="ov">
       <div class="eyebrow">TODAY'S FEATURE</div>
-      <h1 id="heroTitle">樱花树下 · 春日回眸</h1>
+      <h1 id="heroTitle">海风白裙 · SEASIDE WHITE</h1>
       <p id="heroDesc">1440×1920 竖版人像壁纸，无文字无水印，点开即存。</p>
       <div class="row">
         <button class="btn pri" id="heroDl">下载原图</button>
@@ -158,8 +158,8 @@ footer .l{display:flex;gap:16px;justify-content:center;margin-bottom:8px;color:#
     </div>
   </div>
   <div class="side">
-    <a href="#" data-pick="1"><img src="https://aka.doubaocdn.com/s/7uCl5PnZnB" alt="海边白裙"><b>海边白裙</b></a>
-    <a href="#" data-pick="0"><img src="https://aka.doubaocdn.com/s/9ubkxltlmJ" alt="樱花树下"><b>樱花树下</b></a>
+    <a href="#" data-pick="1"><img id="side1" src="https://images.pexels.com/photos/41146019/pexels-photo-41146019.jpeg?auto=compress&cs=tinysrgb&w=800" alt="蓝裙花园"><b id="side1n">蓝裙花园</b></a>
+    <a href="#" data-pick="6"><img id="side2" src="https://images.pexels.com/photos/11502646/pexels-photo-11502646.jpeg?auto=compress&cs=tinysrgb&w=800" alt="灯串与咖啡"><b id="side2n">灯串与咖啡</b></a>
   </div>
 </section>
 
@@ -186,13 +186,13 @@ footer .l{display:flex;gap:16px;justify-content:center;margin-bottom:8px;color:#
 
 <footer>
   <div class="l"><a href="#">关于本站</a><a href="#">壁纸版权</a><a href="#">下载说明</a><a href="#">手机适配</a></div>
-  <div>少女壁纸站 · 本站壁纸均为原创生成素材，仅供个人手机屏保使用，禁止商用 &nbsp;|&nbsp; <span id="host"></span></div>
+  <div>少女壁纸站 · 图片来自 Pexels 免费图库，仅供个人手机屏保使用 &nbsp;|&nbsp; <span id="host"></span></div>
 </footer>
 
 <div class="modal" id="modal">
   <button class="m-close" id="mClose">✕</button>
   <div class="m-in">
-    <img class="m-img" id="mImg" src="https://aka.doubaocdn.com/s/9ubkxltlmJ" alt="壁纸预览">
+    <img class="m-img" id="mImg" src="https://images.pexels.com/photos/6146782/pexels-photo-6146782.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="壁纸预览">
     <div class="m-side">
       <h3 id="mName"></h3>
       <div class="sub" id="mEn"></div>
@@ -212,35 +212,9 @@ footer .l{display:flex;gap:16px;justify-content:center;margin-bottom:8px;color:#
 
 <div class="toast" id="toast"></div>
 
+<script src="./data.js"></script>
 <script>
-const DATA = [
-  {n:"樱花树下", en:"SAKURA",        c:"少女", t:["日落","清新"], u:"https://aka.doubaocdn.com/s/9ubkxltlmJ"},
-  {n:"海边白裙", en:"SEASIDE",       c:"少女", t:["日落","清新"], u:"https://aka.doubaocdn.com/s/7uCl5PnZnB"},
-  {n:"麦田骑行", en:"WHEAT FIELD",   c:"少女", t:["清新"],        u:"https://aka.doubaocdn.com/s/lYNsC2ngdb"},
-  {n:"窗边看书", en:"WINDOW LIGHT",  c:"少女", t:["清新"],        u:"https://aka.doubaocdn.com/s/UOryfTVTkv"},
-  {n:"秋叶毛衣", en:"AUTUMN LEAVES", c:"少女", t:["日落"],        u:"https://aka.doubaocdn.com/s/2NIGmNPlro"},
-  {n:"雪地白羽", en:"SNOW",          c:"少女", t:["清新"],        u:"https://aka.doubaocdn.com/s/Ghwr7ympVh"},
-  {n:"图书馆",   en:"LIBRARY",       c:"少女", t:["清新"],        u:"https://aka.doubaocdn.com/s/NDaPDZUvul"},
-  {n:"晨光卧室", en:"MORNING",       c:"少女", t:["清新"],        u:"https://aka.doubaocdn.com/s/4V1dnhiLfy"},
-
-  {n:"暮金",     en:"GOLDEN HOUR",   c:"人像", t:["日落"],        u:"https://aka.doubaocdn.com/s/4fRJFrlSrx"},
-  {n:"朱砂",     en:"VERMILION",     c:"人像", t:["夜景"],        u:"https://aka.doubaocdn.com/s/B1hARZrCOa"},
-  {n:"雾白",     en:"MIST WHITE",    c:"极简", t:["清新"],        u:"https://aka.doubaocdn.com/s/YSsqGEcgeY"},
-  {n:"蓝调长发", en:"BLUE TONE",     c:"人像", t:["黑白"],        u:"https://aka.doubaocdn.com/s/25x62H6Sae"},
-  {n:"黑白特写", en:"MONO PORTRAIT", c:"极简", t:["黑白"],        u:"https://aka.doubaocdn.com/s/9BqBixrK4A"},
-  {n:"霓虹侧脸", en:"NEON",          c:"人像", t:["夜景"],        u:"https://aka.doubaocdn.com/s/sUXUJLLd9b"},
-  {n:"墨",       en:"INK",           c:"极简", t:["黑白"],        u:"https://aka.doubaocdn.com/s/qIWbwwzE1S"},
-  {n:"奶杏",     en:"CREAM",         c:"极简", t:["清新"],        u:"https://aka.doubaocdn.com/s/AVlwL2O07r"},
-
-  {n:"青瓷",     en:"CELADON",       c:"氛围", t:["清新"],        u:"https://aka.doubaocdn.com/s/Huz1UvHIoQ"},
-  {n:"夜蓝",     en:"MIDNIGHT",      c:"氛围", t:["夜景"],        u:"https://aka.doubaocdn.com/s/aRu0h03Vi0"},
-  {n:"林绿",     en:"FOREST",        c:"氛围", t:["清新"],        u:"https://aka.doubaocdn.com/s/PLCiYL8itH"},
-  {n:"紫夜",     en:"VIOLET DUSK",   c:"氛围", t:["日落"],        u:"https://aka.doubaocdn.com/s/oGwyUyCUQY"},
-  {n:"咖啡窗边", en:"CAFE",          c:"氛围", t:["夜景"],        u:"https://aka.doubaocdn.com/s/1pzDzUKJS8"},
-  {n:"天台黄昏", en:"ROOFTOP",       c:"氛围", t:["日落"],        u:"https://aka.doubaocdn.com/s/tgrIDj9UUz"},
-  {n:"雨夜撑伞", en:"RAINY NIGHT",   c:"氛围", t:["夜景"],        u:"https://aka.doubaocdn.com/s/5Vofb49ppM"},
-  {n:"沙漠长裙", en:"DUNES",         c:"氛围", t:["日落"],        u:"https://aka.doubaocdn.com/s/clvqsrQj6a"}
-];
+const DATA = window.WALLPAPERS || [];
 
 const PAGE_SIZE = 12;
 const $ = s => document.querySelector(s);
@@ -340,7 +314,7 @@ $("#heroRand").addEventListener("click", ()=>{
   const d = DATA[Math.floor(Math.random()*DATA.length)];
   $("#heroImg").src = d.u;
   $("#heroTitle").textContent = d.n + " · " + d.en;
-  $("#heroDesc").textContent = "1440×1920 竖版" + d.c + "壁纸，无文字无水印，点开即存。";
+  $("#heroDesc").textContent = "1440×1920 竖版" + d.c + "壁纸，点开即存。";
   $("#heroDl").onclick = ()=>{ window.open(d.u, "_blank"); toast("开始下载：" + d.n); };
   toast("换好了：" + d.n);
 });
@@ -386,8 +360,16 @@ $("#mCopy").addEventListener("click", ()=>{
   }
 });
 
+function syncHero(d){
+  $("#heroImg").src = d.u;
+  $("#heroTitle").textContent = d.n + " · " + d.en;
+  $("#heroDesc").textContent = "1440×1920 竖版" + d.c + "壁纸，点开即存。";
+}
 $("#host").textContent = location.host || "localhost";
 render();
+if(DATA[0]) syncHero(DATA[0]);
+if(DATA[1]){ $("#side1").src = DATA[1].u; $("#side1n").textContent = DATA[1].n; }
+if(DATA[7]){ $("#side2").src = DATA[7].u; $("#side2n").textContent = DATA[7].n; }
 </script>
 </body>
 </html>
