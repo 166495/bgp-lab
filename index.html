@@ -1,11 +1,287 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>123456</title>
+<title>光影 · 人像壁纸馆</title>
+<meta name="description" content="每日更新的竖版人像壁纸，1440×1920，点开即存。">
 <style>
-html,body{height:100%;margin:0;background:#0b1220;color:#e2e8f0;display:grid;place-items:center;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-h1{font-size:min(28vw,260px);letter-spacing:.06em;margin:0;color:#38bdf8;text-shadow:0 0 40px rgba(56,189,248,.35)}
+:root{
+  --bg:#0a0a0c; --panel:#111114; --line:rgba(255,255,255,.09);
+  --txt:#f2f0ec; --dim:#8e8b86; --gold:#d9b679;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt)}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.6;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block}
+
+.nav{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:22px;
+  padding:16px 26px;background:rgba(10,10,12,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-weight:600;letter-spacing:.14em;font-size:13px}
+.brand span{color:var(--gold)}
+.nav .links{display:flex;gap:20px;font-size:13px;color:var(--dim)}
+.nav .links a:hover{color:var(--txt)}
+.searchbox{margin-left:auto;display:flex;align-items:center;gap:8px;background:#17171b;border:1px solid var(--line);
+  border-radius:999px;padding:8px 14px;width:230px}
+.searchbox input{all:unset;flex:1;font-size:13px;color:var(--txt);min-width:0}
+.searchbox input::placeholder{color:#6d6a66}
+.searchbox i{font-style:normal;color:var(--dim);font-size:12px}
+
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;
+  padding:64px 26px 44px;max-width:1180px;margin:0 auto}
+.hero h1{font-size:clamp(30px,4.2vw,52px);line-height:1.16;margin:0 0 18px;font-weight:600;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero p{color:var(--dim);font-size:14px;max-width:36ch;margin:0 0 26px}
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:#17171b;color:var(--txt);font-size:13px;
+  padding:11px 20px;border-radius:999px;cursor:pointer;transition:.18s;font-family:inherit}
+.btn:hover{background:#202027;transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,#e5c58c,#c9a468);color:#171208;border:0;font-weight:600}
+.badge{font-size:12px;color:#9adb9a;display:inline-flex;align-items:center;gap:6px;margin-left:4px}
+.badge b{width:6px;height:6px;border-radius:50%;background:#63d863;box-shadow:0 0 8px #63d863;display:inline-block}
+.hero-art{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);aspect-ratio:3/4;
+  box-shadow:0 30px 70px -30px #000}
+.hero-art img{width:100%;height:100%;object-fit:cover}
+.hero-art .cap{position:absolute;left:0;right:0;bottom:0;padding:30px 18px 14px;font-size:12px;letter-spacing:.18em;
+  color:#ddd9d2;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+
+.bar{display:flex;align-items:center;gap:10px;padding:0 26px 16px;max-width:1180px;margin:0 auto;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:transparent;color:var(--dim);font-size:13px;
+  padding:7px 16px;border-radius:999px;cursor:pointer;transition:.16s;font-family:inherit}
+.chip:hover{color:var(--txt);border-color:#3a3a42}
+.chip.on{background:var(--gold);color:#151006;border-color:var(--gold);font-weight:600}
+.count{margin-left:auto;color:#6d6a66;font-size:12px}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:1180px;margin:0 auto;
+  padding:0 26px 70px}
+.card{position:relative;border-radius:14px;overflow:hidden;background:#141418;border:1px solid var(--line);
+  cursor:pointer;aspect-ratio:3/4;transition:transform .28s cubic-bezier(.2,.7,.3,1),box-shadow .28s}
+.card img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.3,1),filter .3s;filter:saturate(.96)}
+.card:hover{transform:translateY(-4px);box-shadow:0 24px 50px -26px #000}
+.card:hover img{transform:scale(1.045);filter:saturate(1.05)}
+.card .meta{position:absolute;left:0;right:0;bottom:0;padding:34px 13px 11px;
+  background:linear-gradient(transparent,rgba(0,0,0,.78));display:flex;align-items:flex-end;gap:8px}
+.card .name{font-size:13px;font-weight:500}
+.card .tag{font-size:10px;color:#b9b4ab;border:1px solid rgba(255,255,255,.22);border-radius:4px;padding:1px 5px;margin-left:auto}
+.card .res{position:absolute;top:10px;right:10px;font-size:10px;color:#cfcac1;background:rgba(0,0,0,.42);
+  border:1px solid rgba(255,255,255,.16);padding:2px 7px;border-radius:5px;backdrop-filter:blur(4px)}
+.empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:60px 0;font-size:14px}
+
+.lb{position:fixed;inset:0;background:rgba(6,6,8,.92);backdrop-filter:blur(16px);z-index:80;
+  display:none;align-items:center;justify-content:center;padding:24px}
+.lb.on{display:flex}
+.lb-in{display:flex;gap:26px;max-width:940px;width:100%;align-items:center;justify-content:center}
+.lb-img{max-height:82vh;max-width:min(52vw,420px);border-radius:12px;border:1px solid var(--line);
+  box-shadow:0 40px 80px -40px #000;object-fit:contain}
+.lb-side{width:250px;color:var(--dim);font-size:13px}
+.lb-side h3{color:var(--txt);font-size:20px;margin:0 0 6px;font-weight:600}
+.lb-side .sub{font-size:12px;letter-spacing:.16em;color:#7d7a75;margin-bottom:18px}
+.lb-side .row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+.lb-side .row span:last-child{color:#d8d3ca}
+.lb-btns{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.lb-close{position:absolute;top:18px;right:22px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+  background:#15151a;color:#ccc;font-size:17px;cursor:pointer;line-height:1}
+
+.toast{position:fixed;left:50%;bottom:38px;transform:translate(-50%,16px);background:#1d1d22;color:#f0ece4;
+  border:1px solid #33333c;padding:10px 20px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;
+  transition:.26s;z-index:120;box-shadow:0 12px 30px -12px #000}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+footer{border-top:1px solid var(--line);padding:26px;text-align:center;color:#66635f;font-size:12px}
+footer b{color:#8f8b84;font-weight:500}
+
+@media(max-width:900px){
+  .nav{padding:13px 16px;gap:14px}
+  .nav .links{display:none}
+  .searchbox{width:auto;flex:1;max-width:200px}
+  .hero{grid-template-columns:1fr;gap:26px;padding:36px 16px 26px}
+  .hero-art{aspect-ratio:16/10;order:-1}
+  .hero h1{font-size:32px}
+  .bar{padding:0 16px 14px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:11px;padding:0 16px 50px}
+  .lb-in{flex-direction:column;gap:14px;overflow:auto;max-height:92vh}
+  .lb-img{max-width:100%;max-height:58vh}
+  .lb-side{width:100%;max-width:420px;text-align:center}
+  .lb-side .row{text-align:left}
+  .lb-close{top:10px;right:12px}
+}
 </style>
-<h1>123456</h1>
+</head>
+<body>
+
+<div class="nav">
+  <div class="brand">光<span>影</span> · PORTRAIT</div>
+  <div class="links"><a href="#" data-jump="all">全部壁纸</a><a href="#" data-jump="人像">人像</a><a href="#" data-jump="氛围">氛围</a><a href="#" data-jump="极简">极简</a></div>
+  <div class="searchbox"><i>⌕</i><input id="q" placeholder="搜索标题或标签"></div>
+</div>
+
+<header class="hero">
+  <div>
+    <h1>把光<em>留在人像</em>上<br>竖屏壁纸 · 每日更新</h1>
+    <p>每一张都是 3:4 竖版人像，适配手机锁屏。点开可预览、可直接下载原图，无文字无水印。</p>
+    <div class="btn-row">
+      <button class="btn primary" id="rand">随机换一张 →</button>
+      <button class="btn" data-jump="all">浏览全部</button>
+      <span class="badge"><b></b>今日已上新</span>
+    </div>
+  </div>
+  <div class="hero-art" id="heroArt">
+    <img src="https://aka.doubaocdn.com/s/4fRJFrlSrx" alt="今日精选人像壁纸">
+    <div class="cap" id="heroCap">TODAY'S PICK · 暮金</div>
+  </div>
+</header>
+
+<div class="bar" id="chips">
+  <button class="chip on" data-f="全部">全部</button>
+  <button class="chip" data-f="人像">人像</button>
+  <button class="chip" data-f="氛围">氛围</button>
+  <button class="chip" data-f="极简">极简</button>
+  <span class="count" id="count"></span>
+</div>
+
+<main class="grid" id="grid"></main>
+
+<footer>光影 · 人像壁纸馆 &nbsp;|&nbsp; 服务域名 <b id="host"></b> &nbsp;|&nbsp; 图片为原创生成素材，仅供个人屏保使用</footer>
+
+<div class="lb" id="lb">
+  <button class="lb-close" id="lbClose">✕</button>
+  <div class="lb-in">
+    <img class="lb-img" id="lbImg" src="https://aka.doubaocdn.com/s/4fRJFrlSrx" alt="壁纸预览">
+    <div class="lb-side">
+      <h3 id="lbName"></h3>
+      <div class="sub" id="lbEn"></div>
+      <div class="row"><span>分类</span><span id="lbCat"></span></div>
+      <div class="row"><span>尺寸</span><span>1440 × 1920</span></div>
+      <div class="row"><span>格式</span><span>JPG / PNG 原图</span></div>
+      <div class="lb-btns">
+        <a class="btn primary" id="lbDl" download target="_blank" rel="noopener">下载原图</a>
+        <button class="btn" id="lbCopy">复制图片链接</button>
+        <button class="btn" id="lbNext">下一张 ›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = [
+  {n:"暮金", en:"GOLDEN HOUR", c:"人像", u:"https://aka.doubaocdn.com/s/4fRJFrlSrx"},
+  {n:"青瓷", en:"CELADON",     c:"氛围", u:"https://aka.doubaocdn.com/s/Huz1UvHIoQ"},
+  {n:"夜蓝", en:"MIDNIGHT BLUE",c:"氛围", u:"https://aka.doubaocdn.com/s/aRu0h03Vi0"},
+  {n:"朱砂", en:"VERMILION",   c:"人像", u:"https://aka.doubaocdn.com/s/B1hARZrCOa"},
+  {n:"雾白", en:"MIST WHITE",  c:"极简", u:"https://aka.doubaocdn.com/s/YSsqGEcgeY"},
+  {n:"林绿", en:"FOREST GREEN",c:"氛围", u:"https://aka.doubaocdn.com/s/PLCiYL8itH"},
+  {n:"紫夜", en:"VIOLET DUSK", c:"氛围", u:"https://aka.doubaocdn.com/s/oGwyUyCUQY"},
+  {n:"奶杏", en:"CREAM APRICOT",c:"极简", u:"https://aka.doubaocdn.com/s/AVlwL2O07r"},
+  {n:"墨",   en:"INK",         c:"极简", u:"https://aka.doubaocdn.com/s/qIWbwwzE1S"}
+];
+
+const $ = s => document.querySelector(s);
+const grid = $("#grid");
+let filter = "全部", kw = "", shown = [];
+
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("on"), 1700);
+}
+
+function render(){
+  const list = DATA.filter(d =>
+    (filter === "全部" || d.c === filter) &&
+    (!kw || (d.n + d.en + d.c).toLowerCase().includes(kw.toLowerCase()))
+  );
+  shown = list;
+  grid.innerHTML = list.length ? list.map((d,i)=>`
+    <article class="card" data-i="${i}">
+      <img loading="lazy" src="${d.u}" alt="${d.n} 人像壁纸">
+      <span class="res">1440×1920</span>
+      <div class="meta"><div class="name">${d.n}</div><div class="tag">${d.c}</div></div>
+    </article>`).join("")
+    : `<div class="empty">没有匹配的壁纸，换个关键词试试</div>`;
+  $("#count").textContent = list.length + " 张";
+  grid.querySelectorAll(".card").forEach(el=>{
+    el.addEventListener("click", ()=> openLb(+el.dataset.i));
+  });
+}
+
+function openLb(i){
+  const d = shown[i]; if(!d) return;
+  $("#lbImg").src = d.u;
+  $("#lbImg").alt = d.n;
+  $("#lbName").textContent = d.n;
+  $("#lbEn").textContent = d.en;
+  $("#lbCat").textContent = d.c;
+  $("#lbDl").href = d.u;
+  $("#lbDl").setAttribute("download", d.en.toLowerCase().replace(/\s+/g,"-") + ".png");
+  $("#lb").classList.add("on");
+  $("#lb").dataset.i = i;
+  document.body.style.overflow = "hidden";
+}
+function closeLb(){
+  $("#lb").classList.remove("on");
+  document.body.style.overflow = "";
+}
+
+grid && render();
+
+document.querySelectorAll(".chip").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    document.querySelectorAll(".chip").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    filter = b.dataset.f; render();
+    toast("已筛选：" + filter);
+  });
+});
+
+document.querySelectorAll("[data-jump]").forEach(a=>{
+  a.addEventListener("click", e=>{
+    e.preventDefault();
+    const f = a.dataset.jump === "all" ? "全部" : a.dataset.jump;
+    document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on", x.dataset.f === f));
+    filter = f; render();
+    document.querySelector("#chips").scrollIntoView({behavior:"smooth", block:"start"});
+    toast("已切换到：" + f);
+  });
+});
+
+$("#q").addEventListener("input", e=>{ kw = e.target.value.trim(); render(); });
+
+$("#rand").addEventListener("click", ()=>{
+  const d = DATA[Math.floor(Math.random()*DATA.length)];
+  $("#heroArt").querySelector("img").src = d.u;
+  $("#heroCap").textContent = "TODAY'S PICK · " + d.n;
+  toast("换好了：" + d.n);
+});
+
+$("#lbClose").addEventListener("click", closeLb);
+$("#lb").addEventListener("click", e=>{ if(e.target.id === "lb") closeLb(); });
+document.addEventListener("keydown", e=>{
+  if(e.key === "Escape") closeLb();
+  if(e.key === "ArrowRight" && $("#lb").classList.contains("on")){
+    openLb((+$("#lb").dataset.i + 1) % shown.length);
+  }
+});
+$("#lbNext").addEventListener("click", ()=>{
+  openLb((+$("#lb").dataset.i + 1) % shown.length);
+});
+$("#lbDl").addEventListener("click", ()=> toast("开始下载原图…"));
+$("#lbCopy").addEventListener("click", ()=>{
+  const url = $("#lbImg").src;
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(url).then(()=>toast("图片链接已复制"), ()=>toast("复制失败，请长按图片保存"));
+  } else {
+    const ta = document.createElement("textarea");
+    ta.value = url; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast("图片链接已复制"); }
+    catch(_){ toast("请长按图片保存"); }
+    ta.remove();
+  }
+});
+
+$("#host").textContent = location.host || "localhost";
+</script>
+</body>
 </html>
