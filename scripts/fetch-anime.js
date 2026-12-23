@@ -4,7 +4,7 @@
  * 数据源：safebooru.org（Danbooru 风格安全向图库，SFW）
  * 用法：node fetch-anime.js [输出路径，默认 ./data.js]
  *
- * 流程：多标签抓取 -> 标签黑名单/竖图/分辨率/md5 去重过滤 -> 构图打分 -> 抽 100 张
+ * 流程：多标签抓取 -> 标签黑名单（裸露/性暗示/儿童/男角）/竖图/分辨率/md5 去重过滤 -> 构图打分 -> 抽 100 张
  *      -> 生成中文名/英文名/分类/标签 -> 写 data.js（window.WALLPAPERS）
  */
 
@@ -27,23 +27,37 @@ const QUERIES = [
   '1girl solo dress tree sunlight',
   '1girl solo white_dress smile outdoors',
   '1girl solo dress flower field',
-  '1girl solo sundress meadow'
+  '1girl solo sundress meadow',
+  '1girl solo swimsuit beach',
+  '1girl solo bikini ocean',
+  '1girl solo white_swimsuit flower',
+  '1girl solo swimsuit sunset',
+  '1girl solo one-piece_swimsuit sea'
 ];
 
+// 只排除：裸露 / 走光 / 性暗示 / 儿童 / 男角 / 极端擦边。
+// 泳装、比基尼、内衣、露肩露背、露腰短裤等正常着装一律保留。
 const BAD_TAGS = new Set([
-  'swimsuit', 'bikini', 'underwear', 'panties', 'bra', 'lingerie', 'nude', 'topless',
-  'bottomless', 'nsfw', 'loli', 'child', 'chibi', 'aged_down', '1boy', 'male', 'shota',
-  'see-through', 'see_through', 'wet_clothes', 'no_bra', 'cameltoe', 'pantyshot',
-  'spread_legs', 'cleavage', 'huge_breasts', 'large_breasts', 'bare_shoulders',
-  'breasts', 'midriff', 'navel', 'thighs', 'zettai_ryouiki', 'skirt_lift', 'undressing',
-  'open_clothes', 'backless', 'halterneck', 'tube_top', 'off_shoulder', 'bikini_top',
-  'one-piece_swimsuit', 'swimming', 'pool', 'onsen', 'hot_spring', 'bath', 'towel',
-  'bed', 'school_swimsuit', '2girls', 'multiple_girls', 'iridescent', 'pov',
-  'suggestive', 'underboob', 'sideboob', 'pantyshot'
+  // 裸露
+  'nude', 'topless', 'bottomless', 'nsfw', 'see-through', 'see_through', 'no_bra',
+  'nipple', 'nipples', 'uncensored', 'pasties', 'wet_clothes', 'revealing_clothes',
+  // 极端擦边 / 性暗示
+  'cameltoe', 'pantyshot', 'spread_legs', 'skirt_lift', 'undressing', 'open_clothes',
+  'underboob', 'sideboob', 'suggestive', 'cleavage', 'huge_breasts',
+  'thong', 'g-string', 'string_bikini', 'micro_bikini', 'slingshot_swimsuit', 'pov',
+  // 儿童
+  'loli', 'child', 'chibi', 'aged_down', 'shota',
+  // 男角 / 多人
+  '1boy', 'male', '2girls', 'multiple_girls'
 ]);
 
-const DRESS_TAGS = ['white_dress', 'dress', 'sundress', 'kimono', 'yukata'];
-const SCENE_TAGS = ['flower', 'flowers', 'field', 'garden', 'grass', 'meadow', 'plant', 'petal'];
+const OUTFIT_TAGS = [
+  'white_dress', 'dress', 'sundress', 'kimono', 'yukata',
+  'swimsuit', 'bikini', 'one-piece_swimsuit', 'school_swimsuit',
+  'underwear', 'lingerie', 'camisole', 'tank_top', 'shorts'
+];
+const SCENE_TAGS = ['flower', 'flowers', 'field', 'garden', 'grass', 'meadow', 'plant', 'petal',
+  'beach', 'sea', 'ocean', 'water', 'sky', 'sunset'];
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
@@ -109,7 +123,7 @@ function score(p) {
   if (t.includes('sunflower')) s += 1;
   if (t.includes('from_behind') || t.includes('back') || t.includes('facing_away') || t.includes('from_side')) s += 2;
   if (t.includes('sunlight') || t.includes('sunset') || t.includes('sun')) s += 1;
-  if (t.includes('bare_shoulders')) s -= 1;
+  if (t.includes('swimsuit') || t.includes('bikini')) s += 1;
   s += Math.min(2, Math.round(p.height / 1000));
   return s;
 }
@@ -122,7 +136,7 @@ function pick(posts, n, seed) {
     const t = String(p.tags || '').split(' ');
     if (t.some(x => BAD_TAGS.has(x))) continue;
     if (!t.includes('1girl')) continue;
-    if (!DRESS_TAGS.some(x => t.includes(x))) continue;
+    if (!OUTFIT_TAGS.some(x => t.includes(x))) continue;
     if (!SCENE_TAGS.some(x => t.includes(x))) continue;
     if (p.height < p.width) continue;
     if (p.width < 900 || p.height < 1200) continue;
@@ -179,11 +193,16 @@ function buildRows(sel) {
     const sunf = t.includes('sunflower');
     const sunset = t.includes('sunset');
     const sun = t.includes('sunlight') || t.includes('sun') || t.includes('sky');
+    const flower = t.includes('flower') || t.includes('flowers');
+    const sea = t.includes('beach') || t.includes('sea') || t.includes('ocean');
+    const hasDress = ['white_dress', 'dress', 'sundress', 'kimono', 'yukata'].some(x => t.includes(x));
     let c, tt;
     if (back) { c = '背影'; tt = ['背影', '清新']; }
     else if (sunf) { c = '阳光'; tt = ['阳光', '花园']; }
     else if (garden) { c = '花园'; tt = ['花园', '清新']; }
-    else if (sunset) { c = '阳光'; tt = ['日落', '清新']; }
+    else if (sunset) { c = '阳光'; tt = sea ? ['日落', '阳光'] : ['日落', '清新']; }
+    else if (!hasDress) { c = flower ? '花园' : '阳光'; tt = flower ? ['花园', '阳光'] : ['阳光', '清新']; }
+    else if (sea) { c = '阳光'; tt = ['阳光', '清新']; }
     else { c = '白裙'; tt = ['清新', '花园']; }
 
     const pref = [];
@@ -227,7 +246,7 @@ function render(rows) {
   const codes = { '白裙': 'W', '花园': 'G', '背影': 'B', '阳光': 'S' };
   const tc = { '清新': 'Q', '花园': 'G', '背影': 'B', '阳光': 'S', '日落': 'D' };
   const payload = rows.map(r => [r.path, r.n, r.en, codes[r.c], r.t.map(x => tc[x]).join('')]);
-  const head = '/* 壁纸数据：只收动漫少女（脸 / 背影），图片来自 safebooru 安全向图库，每日 07:00 由 GitHub Actions 离线生成（不依赖 AI） */\n'
+  const head = '/* 壁纸数据：只收动漫少女（脸 / 背影），图片来自 safebooru 安全向图库，每日 07:00 由 GitHub Actions 离线生成（不依赖 AI）；泳装/内衣/露肤正常着装保留，仅排除裸露、走光、性暗示、儿童与男角 */\n'
     + '/* 格式：路径|中文名|英文名|分类码|标签码；分类码 W白裙 G花园 B背影 S阳光；标签码 Q清新 G花园 B背影 S阳光 D日落 */\n';
   return head
     + 'window.WALLPAPERS=(function(){var C={W:"白裙",G:"花园",B:"背影",S:"阳光"};'
