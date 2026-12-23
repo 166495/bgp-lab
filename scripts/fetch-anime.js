@@ -178,10 +178,10 @@ const E2 = { '浅滩': 'SHORE', '海岸': 'COAST', '沙滩': 'BEACH', '浪花': 
 function buildRows(sel) {
   const usedN = new Set();
   const usedE = new Set();
-  const ADJ = ['白裙', '草帽', '长发', '花间', '晴空', '林间', '葵花', '落霞', '晨光', '野花', '田埂', '裙摆',
-    '海风', '晴沙', '白沙', '夏日', '水光'];
-  const NOUN = ['花田', '花园', '草坡', '小径', '花丛', '原野', '光影', '静立', '回眸', '远望', '拾花', '背影',
-    '浅滩', '海岸', '沙滩', '浪花'];
+  const ADJ = ['白裙', '草帽', '长发', '花间', '晴空', '林间', '葵花', '落霞', '晨光', '野花', '田埂', '裙摆'];
+  const NOUN = ['花田', '花园', '草坡', '小径', '花丛', '原野', '光影', '静立', '回眸', '远望', '拾花', '背影'];
+  const ADJ_SEA = ['海风', '晴沙', '白沙', '夏日', '水光'];
+  const NOUN_SEA = ['浅滩', '海岸', '沙滩', '浪花'];
   const E1S = Object.keys(E1).map(k => E1[k]);
   const E2S = Object.keys(E2).map(k => E2[k]);
 
@@ -234,6 +234,13 @@ function buildRows(sel) {
     pref.push(['白裙', '花田'], ['白裙', '花丛'], ['白裙', '静立'], ['白裙', '回眸'], ['白裙', '远望'],
       ['草帽', '花田'], ['长发', '花田'], ['花间', '小径'], ['林间', '光影'], ['裙摆', '光影'],
       ['野花', '原野'], ['田埂', '花径']);
+    const cart = (as, bs) => {
+      const out = [];
+      for (const a of as) for (const b of bs) out.push([a, b]);
+      return out;
+    };
+    if (wear) pref.push(...cart(ADJ_SEA, NOUN_SEA));
+    else pref.push(...cart(ADJ, NOUN));
 
     let n = null;
     for (const [a, b] of pref) {
@@ -242,8 +249,8 @@ function buildRows(sel) {
     }
     if (!n) {
       outer:
-      for (const a of ADJ) {
-        for (const b of NOUN) {
+      for (const a of (wear ? ADJ_SEA.concat(ADJ) : ADJ.concat(ADJ_SEA))) {
+        for (const b of (wear ? NOUN_SEA.concat(NOUN) : NOUN.concat(NOUN_SEA))) {
           const x = a + b;
           if (!usedN.has(x)) { n = x; break outer; }
         }
