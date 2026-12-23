@@ -1,0 +1,73 @@
+name: 动漫壁纸每日更新
+
+# 离线定时：完全由 GitHub Actions 跑脚本，不调用任何 AI / 豆包定时任务，
+# 因此 AI 额度或欠费都不影响壁纸更新。
+
+on:
+  schedule:
+    # GitHub Actions 使用 UTC：23:00 UTC = 次日 07:00 北京时间（UTC+8）
+    - cron: '0 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-anime-wallpaper
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: 检出脚本（默认分支 main）
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: src
+          fetch-depth: 1
+
+      - name: 检出站点数据分支 gh-pages
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: site
+          fetch-depth: 1
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 抓取并生成 data.js
+        run: node src/scripts/fetch-anime.js site/data.js
+
+      - name: 校验数据完整性
+        run: |
+          node -e "
+          global.window = {};
+          eval(require('fs').readFileSync('site/data.js','utf8'));
+          const w = window.WALLPAPERS || [];
+          if (w.length < 80) { console.error('条目不足:', w.length); process.exit(1); }
+          const names = new Set(w.map(x => x.n));
+          const urls = new Set(w.map(x => x.u));
+          console.log('entries', w.length, 'uniqNames', names.size, 'uniqUrls', urls.size);
+          if (!w.every(x => x.u.startsWith('https://safebooru.org/images/'))) { console.error('存在非图库链接'); process.exit(1); }
+          "
+
+      - name: 提交并推送到 gh-pages
+        working-directory: site
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          DAY=$(TZ=Asia/Shanghai date +%F)
+          git add data.js
+          if git diff --cached --quiet; then
+            echo "data.js 无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "动漫全量替换 100 张 ${DAY}"
+          git push origin HEAD:gh-pages
