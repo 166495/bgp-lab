@@ -45,6 +45,9 @@ const BAD_TAGS = new Set([
   'cameltoe', 'pantyshot', 'spread_legs', 'skirt_lift', 'undressing', 'open_clothes',
   'underboob', 'sideboob', 'suggestive', 'cleavage', 'huge_breasts',
   'thong', 'g-string', 'string_bikini', 'micro_bikini', 'slingshot_swimsuit', 'pov',
+  'large_breasts', 'breasts_out', 'between_breasts', 'ass', 'ass_focus', 'top_lift',
+  'clothes_lift', 'bikini_pull', 'panty_pull', 'pussy', 'anus', 'spread_pussy', 'sweat',
+  'sex', 'cum', 'ahegao', 'lactation', 'bdsm', 'bound', 'bondage',
   // 儿童
   'loli', 'child', 'chibi', 'aged_down', 'shota',
   // 男角 / 多人
@@ -136,6 +139,7 @@ function pick(posts, n, seed) {
     const t = String(p.tags || '').split(' ');
     if (t.some(x => BAD_TAGS.has(x))) continue;
     if (!t.includes('1girl')) continue;
+    if (!t.includes('solo')) continue; // 单人主体，避免只有风景或多人同框
     if (!OUTFIT_TAGS.some(x => t.includes(x))) continue;
     if (!SCENE_TAGS.some(x => t.includes(x))) continue;
     if (p.height < p.width) continue;
@@ -146,14 +150,26 @@ function pick(posts, n, seed) {
     ok.push(p);
   }
   ok.sort((a, b) => score(b) - score(a));
-  // 在高质量池里打散，保证每天内容不同
-  const poolSize = Math.min(ok.length, Math.max(n * 2, 220));
-  const pool = ok.slice(0, poolSize);
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool.slice(0, n);
+  const isWear = p => String(p.tags || '').split(' ').some(x =>
+    x === 'swimsuit' || x === 'bikini' || x === 'one-piece_swimsuit' || x === 'school_swimsuit' ||
+    x === 'underwear' || x === 'lingerie');
+  const shuffle = arr => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+  // 泳装 / 内衣单独留出配额，保证每天都有一点不同风格
+  const wear = shuffle(ok.filter(isWear));
+  const quota = Math.min(wear.length, Math.max(20, Math.round(n * 0.25)));
+  const picked = wear.slice(0, quota);
+  const pickedSet = new Set(picked.map(p => p.id));
+  // 其余在高分池里打散，保证每天内容不同
+  const rest = ok.filter(p => !pickedSet.has(p.id));
+  const poolSize = Math.min(rest.length, Math.max((n - quota) * 2, 220));
+  const pool = shuffle(rest.slice(0, poolSize));
+  return picked.concat(pool.slice(0, n - quota));
 }
 
 const E1 = { '葵': 'SUNFLOWER', '白': 'WHITE', '草': 'STRAW', '长': 'LONG', '花': 'FLOWER', '晴': 'CLEAR', '林': 'WOODLAND', '落': 'SUNSET', '晨': 'MORNING', '野': 'WILD', '田': 'FIELD', '裙': 'DRESS', '月': 'MOON', '山': 'HILL' };
