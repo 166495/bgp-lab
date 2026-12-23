@@ -172,14 +172,16 @@ function pick(posts, n, seed) {
   return picked.concat(pool.slice(0, n - quota));
 }
 
-const E1 = { '葵': 'SUNFLOWER', '白': 'WHITE', '草': 'STRAW', '长': 'LONG', '花': 'FLOWER', '晴': 'CLEAR', '林': 'WOODLAND', '落': 'SUNSET', '晨': 'MORNING', '野': 'WILD', '田': 'FIELD', '裙': 'DRESS', '月': 'MOON', '山': 'HILL' };
-const E2 = { '花田': 'FIELD', '花海': 'BLOOM', '花园': 'GARDEN', '草坡': 'SLOPE', '小径': 'PATH', '花丛': 'BLOOM', '原野': 'MEADOW', '光影': 'LIGHT', '静立': 'STAND', '回眸': 'GLANCE', '远望': 'GAZE', '拾花': 'PICKING', '背影': 'WALK', '花间': 'BLOOM' };
+const E1 = { '海': 'SEA', '夏': 'SUMMER', '水': 'WATER', '葵': 'SUNFLOWER', '白': 'WHITE', '草': 'STRAW', '长': 'LONG', '花': 'FLOWER', '晴': 'CLEAR', '林': 'WOODLAND', '落': 'SUNSET', '晨': 'MORNING', '野': 'WILD', '田': 'FIELD', '裙': 'DRESS', '月': 'MOON', '山': 'HILL' };
+const E2 = { '浅滩': 'SHORE', '海岸': 'COAST', '沙滩': 'BEACH', '浪花': 'WAVE', '水光': 'GLOW', '晴沙': 'SAND', '花田': 'FIELD', '花海': 'BLOOM', '花园': 'GARDEN', '草坡': 'SLOPE', '小径': 'PATH', '花丛': 'BLOOM', '原野': 'MEADOW', '光影': 'LIGHT', '静立': 'STAND', '回眸': 'GLANCE', '远望': 'GAZE', '拾花': 'PICKING', '背影': 'WALK', '花间': 'BLOOM' };
 
 function buildRows(sel) {
   const usedN = new Set();
   const usedE = new Set();
-  const ADJ = ['白裙', '草帽', '长发', '花间', '晴空', '林间', '葵花', '落霞', '晨光', '野花', '田埂', '裙摆'];
-  const NOUN = ['花田', '花园', '草坡', '小径', '花丛', '原野', '光影', '静立', '回眸', '远望', '拾花', '背影'];
+  const ADJ = ['白裙', '草帽', '长发', '花间', '晴空', '林间', '葵花', '落霞', '晨光', '野花', '田埂', '裙摆',
+    '海风', '晴沙', '白沙', '夏日', '水光'];
+  const NOUN = ['花田', '花园', '草坡', '小径', '花丛', '原野', '光影', '静立', '回眸', '远望', '拾花', '背影',
+    '浅滩', '海岸', '沙滩', '浪花'];
   const E1S = Object.keys(E1).map(k => E1[k]);
   const E2S = Object.keys(E2).map(k => E2[k]);
 
@@ -221,7 +223,9 @@ function buildRows(sel) {
     else if (sea) { c = '阳光'; tt = ['阳光', '清新']; }
     else { c = '白裙'; tt = ['清新', '花园']; }
 
+    const wear = !hasDress && ['swimsuit', 'bikini', 'one-piece_swimsuit', 'school_swimsuit', 'underwear', 'lingerie'].some(x => t.includes(x));
     const pref = [];
+    if (wear) pref.push(['海风', '浅滩'], ['晴沙', '海岸'], ['夏日', '水光'], ['白沙', '沙滩'], ['水光', '浪花'], ['海风', '晴沙']);
     if (sunf) pref.push(['葵花', '花田'], ['葵花', '原野'], ['葵花', '花丛']);
     if (back) pref.push(['白裙', '背影'], ['长发', '背影'], ['花间', '背影']);
     if (garden) pref.push(['白裙', '花园'], ['花间', '花园'], ['草帽', '花园']);
