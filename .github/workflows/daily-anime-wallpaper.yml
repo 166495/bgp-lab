@@ -1,12 +1,17 @@
 name: 动漫壁纸自动更新
 
-# 离线定时：完全由 GitHub Actions 跑脚本，不调用任何 AI / 豆包定时任务。
-# 每隔 10 分钟：新抓 100 张 -> 插到 data.js 最前面 -> 老图全部保留（只增不删）-> 推送 gh-pages。
-# 所以页数会从 9 页一路长：200 张、300 张……不删旧图。
+# 离线定时，不调用任何 AI / 豆包定时任务。
+# 每轮：新抓 100 张 -> 插到 data.js 最前面 -> 老图全部保留（只增不删）-> 推送 gh-pages。
+# 触发：① 每 10 分钟定时；② main 分支一有脚本/workflow 改动就立即跑一轮（防 GitHub 定时排队）。
 
 on:
   schedule:
     - cron: '*/10 * * * *'
+  push:
+    branches: [ main ]
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/**'
   workflow_dispatch:
 
 permissions:
@@ -41,7 +46,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: 抓取新一批（写到临时文件）
+      - name: 抓取新一批（写临时文件）
         run: node src/scripts/fetch-anime.js site/new.js
 
       - name: 追加进现有库（新图在前，老图保留）
