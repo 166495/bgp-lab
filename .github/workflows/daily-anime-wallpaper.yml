@@ -1,13 +1,11 @@
 name: 动漫壁纸自动更新
 
-# 离线定时：完全由 GitHub Actions 跑脚本，不调用任何 AI / 豆包定时任务，
-# 因此 AI 额度或欠费都不影响壁纸更新。
-# 频率：每 10 分钟触发一次，跑完整轮抓图并推送到 gh-pages，
-# 页面每 10 分钟就会换成新的一批 100 张。
+# 离线定时：完全由 GitHub Actions 跑脚本，不调用任何 AI / 豆包定时任务。
+# 每隔 10 分钟：新抓 100 张 -> 插到 data.js 最前面 -> 老图全部保留（只增不删）-> 推送 gh-pages。
+# 所以页数会从 9 页一路长：200 张、300 张……不删旧图。
 
 on:
   schedule:
-    # GitHub Actions 使用 UTC；*/10 表示每 10 分钟一次（与本地时区无关）
     - cron: '*/10 * * * *'
   workflow_dispatch:
 
@@ -21,7 +19,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: 检出脚本（默认分支 main）
         uses: actions/checkout@v4
@@ -43,8 +41,11 @@ jobs:
         with:
           node-version: '20'
 
-      - name: 抓取并生成 data.js
-        run: node src/scripts/fetch-anime.js site/data.js
+      - name: 抓取新一批（写到临时文件）
+        run: node src/scripts/fetch-anime.js site/new.js
+
+      - name: 追加进现有库（新图在前，老图保留）
+        run: node src/scripts/merge-wallpapers.js site/new.js site/data.js
 
       - name: 校验数据完整性
         run: |
@@ -52,10 +53,11 @@ jobs:
           global.window = {};
           eval(require('fs').readFileSync('site/data.js','utf8'));
           const w = window.WALLPAPERS || [];
-          if (w.length < 80) { console.error('条目不足:', w.length); process.exit(1); }
+          if (w.length < 100) { console.error('条目不足:', w.length); process.exit(1); }
           const names = new Set(w.map(x => x.n));
           const urls = new Set(w.map(x => x.u));
-          console.log('entries', w.length, 'uniqNames', names.size, 'uniqUrls', urls.size);
+          console.log('entries', w.length, 'pages', Math.ceil(w.length / 12), 'uniqNames', names.size, 'uniqUrls', urls.size);
+          if (names.size !== w.length || urls.size !== w.length) { console.error('存在重名或重图'); process.exit(1); }
           if (!w.every(x => x.u.startsWith('https://safebooru.org/images/'))) { console.error('存在非图库链接'); process.exit(1); }
           "
 
@@ -66,10 +68,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           TS=$(TZ=Asia/Shanghai date +"%F %H:%M")
+          rm -f new.js
           git add data.js
           if git diff --cached --quiet; then
             echo "data.js 无变化，跳过提交"
             exit 0
           fi
-          git commit -m "自动换图 100 张 ${TS}（北京时间）"
+          N=$(grep -o 'safebooru.org/images/' data.js | wc -l)
+          git commit -m "新增壁纸，当前 ${N} 张 ${TS}（北京时间）"
           git push origin HEAD:gh-pages
