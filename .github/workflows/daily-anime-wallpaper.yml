@@ -1,19 +1,21 @@
-name: 动漫壁纸每日更新
+name: 动漫壁纸自动更新
 
 # 离线定时：完全由 GitHub Actions 跑脚本，不调用任何 AI / 豆包定时任务，
 # 因此 AI 额度或欠费都不影响壁纸更新。
+# 频率：每 10 分钟触发一次，跑完整轮抓图并推送到 gh-pages，
+# 页面每 10 分钟就会换成新的一批 100 张。
 
 on:
   schedule:
-    # GitHub Actions 使用 UTC：23:00 UTC = 次日 07:00 北京时间（UTC+8）
-    - cron: '0 23 * * *'
+    # GitHub Actions 使用 UTC；*/10 表示每 10 分钟一次（与本地时区无关）
+    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: daily-anime-wallpaper
+  group: anime-wallpaper-10m
   cancel-in-progress: false
 
 jobs:
@@ -63,11 +65,11 @@ jobs:
           set -e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          DAY=$(TZ=Asia/Shanghai date +%F)
+          TS=$(TZ=Asia/Shanghai date +"%F %H:%M")
           git add data.js
           if git diff --cached --quiet; then
             echo "data.js 无变化，跳过提交"
             exit 0
           fi
-          git commit -m "动漫全量替换 100 张 ${DAY}"
+          git commit -m "自动换图 100 张 ${TS}（北京时间）"
           git push origin HEAD:gh-pages
