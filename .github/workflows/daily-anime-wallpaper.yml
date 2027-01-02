@@ -1,8 +1,9 @@
 name: 动漫壁纸自动更新
 
 # 离线定时，不调用任何 AI / 豆包定时任务。
-# 每轮：新抓 100 张 -> 插到 data.js 最前面 -> 老图全部保留（只增不删）-> 推送 gh-pages。
-# 触发：① 每 10 分钟定时；② main 分支一有脚本/workflow 改动就立即跑一轮（防 GitHub 定时排队）。
+# 每轮：新抓一批 -> 插到 data.js 最前面 -> 老图全部保留（只增不删）-> 推送 gh-pages。
+# 触发：① 每 10 分钟定时；② main 分支脚本/workflow 一改就立即跑一轮。
+# 本版加了一个补丁步骤：把抓取脚本只会翻第 0/1 页的限制，改成翻 17 个页深，图库不再见底。
 
 on:
   schedule:
@@ -24,7 +25,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: 检出脚本（默认分支 main）
         uses: actions/checkout@v4
@@ -45,6 +46,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+
+      - name: 扩大翻页页深（图库不再见底）
+        run: |
+          set -e
+          F=src/scripts/fetch-anime.js
+          if grep -q 'for (const pid of \[0, 1\])' $F; then
+            sed -i 's/for (const pid of \[0, 1\])/for (const pid of [0,1,2,3,4,5,6,7,8,9,12,16,20,25,30,36,42])/' $F
+            echo "已把翻页深度扩到 17 个页"
+          else
+            echo "翻页已经扩过，跳过"
+          fi
+          node --check $F
 
       - name: 抓取新一批（写临时文件）
         run: node src/scripts/fetch-anime.js site/new.js
@@ -79,6 +92,6 @@ jobs:
             echo "data.js 无变化，跳过提交"
             exit 0
           fi
-          N=$(grep -o 'safebooru.org/images/' data.js | wc -l)
+          N=$(node -e "global.window={};eval(require('fs').readFileSync('data.js','utf8'));console.log((window.WALLPAPERS||[]).length)")
           git commit -m "新增壁纸，当前 ${N} 张 ${TS}（北京时间）"
           git push origin HEAD:gh-pages
