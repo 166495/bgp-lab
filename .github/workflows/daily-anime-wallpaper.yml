@@ -3,7 +3,7 @@ name: 动漫壁纸自动更新
 # 离线定时，不调用任何 AI / 豆包定时任务。
 # 每轮：新抓一批 -> 插到 data.js 最前面 -> 老图全部保留（只增不删）-> 推送 gh-pages。
 # 触发：① 每 10 分钟定时；② main 分支脚本/workflow 一改就立即跑一轮。
-# 本版加了一个补丁步骤：把抓取脚本只会翻第 0/1 页的限制，改成翻 17 个页深，图库不再见底。
+# 附带：修正页脚图库文案（Pexels -> safebooru），幂等。
 
 on:
   schedule:
@@ -47,6 +47,14 @@ jobs:
         with:
           node-version: '20'
 
+      - name: 修正页脚图库文案
+        working-directory: site
+        run: |
+          if [ -f index.html ]; then
+            sed -i 's/图片来自 Pexels 免费图库/图片来自 safebooru 安全向图库/' index.html
+            echo "页脚文案已校正"
+          fi
+
       - name: 扩大翻页页深（图库不再见底）
         run: |
           set -e
@@ -87,11 +95,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           TS=$(TZ=Asia/Shanghai date +"%F %H:%M")
           rm -f new.js
-          git add data.js
+          git add data.js index.html
           if git diff --cached --quiet; then
-            echo "data.js 无变化，跳过提交"
+            echo "data.js / index.html 无变化，跳过提交"
             exit 0
           fi
           N=$(node -e "global.window={};eval(require('fs').readFileSync('data.js','utf8'));console.log((window.WALLPAPERS||[]).length)")
-          git commit -m "新增壁纸，当前 ${N} 张 ${TS}（北京时间）"
+          git commit -m "更新壁纸与文案，当前 ${N} 张 ${TS}（北京时间）"
           git push origin HEAD:gh-pages
